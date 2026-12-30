@@ -4,10 +4,21 @@ public class InputUtil {
     private InputUtil() {
     }
 
+    public static final class InputClosedException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+    }
+
+    private static String readLine(Scanner scanner) {
+        if (!scanner.hasNextLine()) {
+            throw new InputClosedException();
+        }
+        return scanner.nextLine().trim();
+    }
+
     public static int readInt(Scanner scanner, String message) {
         while (true) {
             System.out.print(message);
-            String input = scanner.nextLine().trim();
+            String input = readLine(scanner);
             try {
                 return Integer.parseInt(input);
             } catch (NumberFormatException exception) {
@@ -19,7 +30,7 @@ public class InputUtil {
     public static String readNonEmptyString(Scanner scanner, String message) {
         while (true) {
             System.out.print(message);
-            String input = scanner.nextLine().trim();
+            String input = readLine(scanner);
             if (!ValidationUtil.isBlank(input)) {
                 return input;
             }
