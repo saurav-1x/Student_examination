@@ -29,7 +29,28 @@ public class ConsoleInputTest {
         System.out.println("PASS: " + name);
     }
 
+    private static void checkEmailAddresses() {
+        String[] accepted = {"student@example.com", "first.last+tag@sub.example.co.in",
+                "test_name@example-domain.org"};
+        String[] rejected = {null, "", "student@", "@example.com", "student@example",
+                "student@.", "student@.example.com", "student@example..com",
+                "student@-example.com", "student@example-.com", ".student@example.com",
+                "student.@example.com", "stu..dent@example.com", "student @example.com"};
+        for (String address : accepted) {
+            if (!ValidationUtil.isValidEmail(address)) {
+                throw new AssertionError("Rejected valid dummy address");
+            }
+        }
+        for (String address : rejected) {
+            if (ValidationUtil.isValidEmail(address)) {
+                throw new AssertionError("Accepted invalid dummy address: " + address);
+            }
+        }
+        System.out.println("PASS: " + (accepted.length + rejected.length) + " email format cases");
+    }
+
     public static void main(String[] args) {
+        checkEmailAddresses();
         check("normal exit", "4\n", "Thank you for using");
         check("invalid number followed by exit", "abc\n4\n",
                 "Please enter a valid number.", "Thank you for using");
@@ -40,6 +61,10 @@ public class ConsoleInputTest {
                 "Enter password:", "Input closed. Exiting.");
         check("closed input during registration", "2\nDummy Student\n",
                 "Enter email:", "Input closed. Exiting.");
-        System.out.println("All 6 console checks passed.");
+        check("invalid login email followed by valid one", "1\nstudent@example\nstudent@example.com\n",
+                "Please enter a valid email address.", "Enter password:", "Input closed. Exiting.");
+        check("invalid registration email ends input", "2\nDummy Student\nstudent@.example.com\n",
+                "Please enter a valid email address.", "Input closed. Exiting.");
+        System.out.println("All 8 console checks passed.");
     }
 }
